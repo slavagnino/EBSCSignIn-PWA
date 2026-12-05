@@ -78,6 +78,16 @@ button:disabled { opacity: .48; cursor: default; }
 .entry-right { display: grid; gap: 1rem; }
 .payment-fields { display: grid; gap: .9rem; }
 .selection-field { width: min(100%, 270px); }
+.choice-field { display: grid; gap: .3rem; position: relative; font-size: .9rem; font-weight: 600; }
+.choice-field[hidden], .choice-menu[hidden] { display: none; }
+.choice-trigger { width: 100%; justify-content: space-between; gap: .75rem; padding: .5rem .65rem; font-weight: 400; text-align: left; border-color: #aaa; }
+.choice-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.choice-arrow { flex: none; width: .55rem; height: .55rem; border-right: 1.5px solid #222; border-bottom: 1.5px solid #222; transform: rotate(45deg); margin: -.25rem .3rem 0 0; }
+.choice-menu { position: absolute; z-index: 30; top: 100%; left: 0; width: 100%; display: grid; padding: .25rem; border: 1px solid #aaa; border-radius: 7px; background: #fff; box-shadow: 0 6px 18px #0003; max-height: 260px; overflow-y: auto; }
+.choice-menu.open-up { top: auto; bottom: 100%; }
+.choice-menu button { width: 100%; justify-content: flex-start; min-height: 44px; padding: .55rem .65rem; border: 0; font-weight: 400; }
+.choice-menu button[aria-checked="true"] { background: #e8e8e5; font-weight: 650; }
+.choice-menu button:focus-visible { outline-offset: -3px; }
 .complimentary-message { margin: 0; padding: .75rem; background: #f4f4f2; border-radius: 7px; }
 .amount-breakdown { display: grid; gap: .65rem; }
 .amount-row { display: grid; grid-template-columns: minmax(0, 1fr) 130px; align-items: center; gap: .65rem; min-width: 0; }

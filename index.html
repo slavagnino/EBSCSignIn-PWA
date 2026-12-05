@@ -67,22 +67,42 @@
               <h2>Club membership</h2>
               <p>Membership status: <strong id="currentDues">—</strong></p>
               <div class="payment-fields">
-                <label id="membershipChoice" class="selection-field">Membership <select name="membership"><option>None</option><option>1 year</option><option>2 year</option></select></label>
+                <div id="membershipChoice" class="selection-field choice-field">
+                  <span id="membershipCaption">Membership</span>
+                  <input name="membership" type="hidden" value="None">
+                  <button class="choice-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-labelledby="membershipCaption membershipValue"><span id="membershipValue" class="choice-value">None</span><span class="choice-arrow" aria-hidden="true"></span></button>
+                  <div class="choice-menu" role="menu" aria-labelledby="membershipCaption" hidden>
+                    <button type="button" role="menuitemradio" aria-checked="true" data-value="None">None</button>
+                    <button type="button" role="menuitemradio" aria-checked="false" data-value="1 year">1 year</button>
+                    <button type="button" role="menuitemradio" aria-checked="false" data-value="2 year">2 year</button>
+                  </div>
+                </div>
                 <p id="complimentaryMessage" class="complimentary-message" hidden>Your first two years of membership are complimentary.</p>
                 <div class="amount-breakdown">
                   <div class="amount-row"><span>Dues amount</span><input id="duesDisplay" type="text" value="0" aria-label="Dues amount" readonly tabindex="-1"></div>
                   <label class="amount-row has-warning"><span>Donation</span><input name="donation" type="text" value="0" inputmode="numeric" autocomplete="off"><span id="donationWarning" class="field-warning" aria-hidden="true">Enter whole dollar amounts only.</span></label>
                   <div class="amount-row total-row"><span>Total</span><strong id="totalAmount">$0</strong></div>
                 </div>
-                <label class="selection-field">How to pay <select name="method"><option>None</option><option>cash</option><option>check</option><option>Zelle</option><option>PayPal</option></select></label>
+                <div class="selection-field choice-field">
+                  <span id="methodCaption">How to pay</span>
+                  <input name="method" type="hidden" value="None">
+                  <button class="choice-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-labelledby="methodCaption methodValue"><span id="methodValue" class="choice-value">None</span><span class="choice-arrow" aria-hidden="true"></span></button>
+                  <div class="choice-menu" role="menu" aria-labelledby="methodCaption" hidden>
+                    <button type="button" role="menuitemradio" aria-checked="true" data-value="None">None</button>
+                    <button type="button" role="menuitemradio" aria-checked="false" data-value="cash">cash</button>
+                    <button type="button" role="menuitemradio" aria-checked="false" data-value="check">check</button>
+                    <button type="button" role="menuitemradio" aria-checked="false" data-value="Zelle">Zelle</button>
+                    <button type="button" role="menuitemradio" aria-checked="false" data-value="PayPal">PayPal</button>
+                  </div>
+                </div>
                 <label id="receivedLabel" class="amount-row has-warning" hidden><span id="receivedCaption">Enter amount you paid in cash</span><input name="received" type="text" inputmode="numeric" autocomplete="off"><span id="receivedWarning" class="field-warning" aria-hidden="true">Enter whole dollar amounts only.</span></label>
                 <div id="paymentGuidance" class="payment-guidance" hidden>
                   <p id="zelleGuidance" hidden></p>
                   <div id="paypalGuidance" hidden>
-                    <p id="paypalAmountGuidance"></p>
+                    <p id="paypalAmountGuidance">Scan this QR code <strong>with your camera app</strong> (not Venmo!) to send <span id="paypalAmount"></span> to East Bay Smith Club.</p>
                     <img src="./assets/paypal-qr.png" alt="QR code for the club's PayPal donation checkout">
                     <p>Pay with PayPal, a credit or debit card, or Venmo. You do not need a PayPal login.</p>
-                    <p>Use your phone's camera to scan the QR code. Do not scan it from within Venmo.</p>
+                    <p>Use your phone's camera to scan the QR code. Do not scan it with Venmo.</p>
                   </div>
                 </div>
               </div>

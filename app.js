@@ -1,10 +1,12 @@
 import { clean, validateMember, parseSnapshot, snapshotDate } from './snapshot-format.js';
 
 // Bump this with the service-worker cache for each PWA build.
-const APP_BUILD = 19;
+const APP_BUILD = 22;
 
 const $ = id => document.getElementById(id);
 const entryForm = $('entryForm');
+// iPadOS 15 Home Screen apps can stop opening native selects after backgrounding.
+const choiceFields = [...entryForm.querySelectorAll('.choice-field')];
 let database;
 let members = [];
 let signins = [];
@@ -90,6 +92,7 @@ function entryError(text) {
   $('entryError').hidden = !text;
 }
 function showView(view) {
+  closeChoiceMenus();
   $('searchView').hidden = view !== 'search';
   $('entryView').hidden = view !== 'entry';
   $('organizerView').hidden = view !== 'organizer';
@@ -163,9 +166,9 @@ function updatePaymentGuidance() {
   $('zelleGuidance').hidden = !showZelle;
   $('paypalGuidance').hidden = !showPayPal;
   if (showZelle)
-    $('zelleGuidance').textContent = `Open your banking app and send $${total} to ebsmithclub with Zelle. Add a note describing the payment.`;
+    $('zelleGuidance').textContent = `Open your banking app, navigate to Zelle and send $${total} to ebsmithclub. Add what you are paying for in the Reason.`;
   if (showPayPal)
-    $('paypalAmountGuidance').textContent = `Scan this QR code to send $${total} to East Bay Smith Club.`;
+    $('paypalAmount').textContent = `$${total}`;
 }
 function updatePaymentDisplay() {
   const method = formValue('method');
@@ -191,7 +194,10 @@ function updateDuesAndTotal() {
   const complimentary = !guestMode && complimentaryClass(memberClass);
   $('membershipChoice').hidden = complimentary;
   $('complimentaryMessage').hidden = !complimentary;
-  if (complimentary) entryForm.elements.namedItem('membership').value = 'None';
+  if (complimentary) {
+    entryForm.elements.namedItem('membership').value = 'None';
+    syncChoice($('membershipChoice'));
+  }
   const dues = guestMode ? 0 : duesAmount(memberClass, formValue('membership'));
   $('duesDisplay').value = String(dues);
   const donationField = entryForm.elements.namedItem('donation');
@@ -294,6 +300,8 @@ function startEntry(member, guest = false, savedRow = null) {
   guestMode = guest;
   $('guestToggle').checked = guest;
   entryForm.reset();
+  // Hidden input values become their reset defaults, so clear these explicitly.
+  for (const name of ['membership', 'method']) entryForm.elements.namedItem(name).value = 'None';
   for (const [name, warningId] of [['donation', 'donationWarning'], ['received', 'receivedWarning']]) {
     entryForm.elements.namedItem(name).setCustomValidity('');
     setFieldWarning(warningId, false);
@@ -310,6 +318,7 @@ function startEntry(member, guest = false, savedRow = null) {
     })) entryForm.elements.namedItem(field).value = value ?? '';
     entryForm.elements.namedItem('addByRequest').checked = savedRow.RecordStatus === 'NEW BY REQUEST';
   }
+  choiceFields.forEach(syncChoice);
   $('entryTitle').textContent = guest ? 'Guest sign-in' :
     current && (savedRow || member) ? `Sign in ${current.first} ${current.last}` : 'New record';
   $('currentDues').textContent = member?.currentDues || (member ? 'Unknown' : 'New record');
@@ -321,6 +330,34 @@ function startEntry(member, guest = false, savedRow = null) {
   updateCompleteButton();
 }
 function formValue(name) { return clean(entryForm.elements.namedItem(name).value); }
+
+function syncChoice(field) {
+  const value = field.querySelector('input[type="hidden"]').value;
+  field.querySelector('.choice-value').textContent = value;
+  for (const option of field.querySelectorAll('.choice-menu button')) {
+    option.setAttribute('aria-checked', String(option.dataset.value === value));
+  }
+}
+
+function closeChoiceMenus() {
+  for (const field of choiceFields) {
+    const menu = field.querySelector('.choice-menu');
+    menu.hidden = true;
+    menu.classList.remove('open-up');
+    field.querySelector('.choice-trigger').setAttribute('aria-expanded', 'false');
+  }
+}
+
+function openChoiceMenu(field) {
+  closeChoiceMenus();
+  const menu = field.querySelector('.choice-menu');
+  menu.hidden = false;
+  field.querySelector('.choice-trigger').setAttribute('aria-expanded', 'true');
+  if (menu.getBoundingClientRect().bottom > window.innerHeight - 8 &&
+      field.getBoundingClientRect().top > menu.getBoundingClientRect().height + 8) {
+    menu.classList.add('open-up');
+  }
+}
 
 function validateField(field) {
   const value = clean(field.value);
@@ -483,6 +520,41 @@ entryForm.elements.namedItem('class').addEventListener('input', updateDuesAndTot
 entryForm.elements.namedItem('membership').addEventListener('change', updateDuesAndTotal);
 watchWholeDollarInput(entryForm.elements.namedItem('donation'), 'donationWarning', updateDuesAndTotal);
 entryForm.elements.namedItem('method').addEventListener('change', updatePaymentDisplay);
+for (const field of choiceFields) {
+  const trigger = field.querySelector('.choice-trigger');
+  const menu = field.querySelector('.choice-menu');
+  const options = [...menu.querySelectorAll('button')];
+  trigger.addEventListener('click', () => menu.hidden ? openChoiceMenu(field) : closeChoiceMenus());
+  trigger.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    openChoiceMenu(field);
+    const selected = options.find(option => option.getAttribute('aria-checked') === 'true');
+    (selected || options[0]).focus();
+  });
+  menu.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      closeChoiceMenus();
+      trigger.focus();
+      return;
+    }
+    const index = options.indexOf(document.activeElement);
+    const next = event.key === 'ArrowDown' ? (index + 1) % options.length :
+      event.key === 'ArrowUp' ? (index - 1 + options.length) % options.length : -1;
+    if (next >= 0) { event.preventDefault(); options[next].focus(); }
+  });
+  for (const option of options) option.addEventListener('click', () => {
+    const input = field.querySelector('input[type="hidden"]');
+    input.value = option.dataset.value;
+    syncChoice(field);
+    closeChoiceMenus();
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    trigger.focus();
+  });
+}
+document.addEventListener('pointerdown', event => {
+  if (!event.target.closest('.choice-field')) closeChoiceMenus();
+});
 watchWholeDollarInput(entryForm.elements.namedItem('received'), 'receivedWarning', () => {});
 $('newButton').addEventListener('click', () => startEntry(null));
 $('guestToggle').addEventListener('change', event => {
