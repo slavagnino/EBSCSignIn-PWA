@@ -1,7 +1,7 @@
 import { clean, validateMember, parseSnapshot, snapshotDate } from './snapshot-format.js';
 
 // Bump this with the service-worker cache for each PWA build.
-const APP_BUILD = 22;
+const APP_BUILD = 23;
 
 const $ = id => document.getElementById(id);
 const entryForm = $('entryForm');
