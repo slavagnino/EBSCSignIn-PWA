@@ -1,9 +1,47 @@
 import { clean, validateMember, parseSnapshot, snapshotDate } from './snapshot-format.js';
 
 // Bump this with the service-worker cache for each PWA build.
-const APP_BUILD = 23;
+const APP_BUILD = 24;
 
 const $ = id => document.getElementById(id);
+const campusPhotos = [
+  './assets/EntranceSign.jpg',
+  './assets/Falls-To NorthWest.jpg',
+  './assets/Falls+Boathouse.jpg',
+  './assets/ParadisePondBench.jpg',
+  './assets/SunThroughTree.jpg'
+];
+const photoFrames = [...$('searchPhoto').querySelectorAll('.search-photo-slide')];
+let currentPhoto = 0;
+let visiblePhotoFrame = 0;
+function photoIsVisible() {
+  return !document.hidden && !$('searchView').hidden &&
+    getComputedStyle($('searchPhoto')).display !== 'none';
+}
+function rotateCampusPhoto() {
+  if (!photoIsVisible()) return;
+  const nextPhoto = (currentPhoto + 1) % campusPhotos.length;
+  const preload = new Image();
+  preload.onload = () => {
+    if (!photoIsVisible()) return;
+    const incoming = photoFrames[1 - visiblePhotoFrame];
+    const outgoing = photoFrames[visiblePhotoFrame];
+    incoming.src = preload.src;
+    incoming.style.zIndex = '2';
+    outgoing.style.zIndex = '1';
+    requestAnimationFrame(() => {
+      if (!photoIsVisible()) return;
+      incoming.classList.add('is-visible');
+      window.setTimeout(() => outgoing.classList.remove('is-visible'), 3000);
+      currentPhoto = nextPhoto;
+      visiblePhotoFrame = 1 - visiblePhotoFrame;
+    });
+  };
+  preload.src = campusPhotos[nextPhoto];
+}
+if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  window.setInterval(rotateCampusPhoto, 8000);
+}
 const entryForm = $('entryForm');
 // iPadOS 15 Home Screen apps can stop opening native selects after backgrounding.
 const choiceFields = [...entryForm.querySelectorAll('.choice-field')];

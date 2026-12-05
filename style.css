@@ -70,8 +70,12 @@ button:disabled { opacity: .48; cursor: default; }
 .result { width: 100%; justify-content: space-between; gap: .8rem; text-align: left; }
 .result strong { font-size: 1rem; }
 .result small { font-weight: 400; color: #555; text-align: right; }
-.search-photo { display: block; width: 100%; object-fit: cover; border-radius: 10px; }
-.search-photo { height: 100%; max-height: 65vh; min-height: 280px; object-position: center; }
+.search-photo { position: relative; width: 100%; height: 100%; max-height: 65vh; min-height: 280px; overflow: hidden; border-radius: 10px; }
+.search-photo-slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; opacity: 0; transition: opacity 3s ease; }
+.search-photo-slide.is-visible { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .search-photo-slide { transition: none; }
+}
 
 .entry-layout { display: grid; grid-template-columns: minmax(0, 55%) minmax(0, 1fr); gap: 1rem; align-items: start; }
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
