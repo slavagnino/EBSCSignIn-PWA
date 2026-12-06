@@ -80,11 +80,12 @@ button:disabled { opacity: .48; cursor: default; }
 .entry-layout { display: grid; grid-template-columns: minmax(0, 55%) minmax(0, 1fr); gap: 1rem; align-items: start; }
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
 .entry-right { display: grid; gap: 1rem; }
-.payment-fields { display: grid; gap: .9rem; }
+.payment-fields { display: grid; gap: .65rem; }
 .selection-field { width: min(100%, 270px); }
 .choice-field { display: grid; gap: .3rem; position: relative; font-size: .9rem; font-weight: 600; }
 .choice-field[hidden], .choice-menu[hidden] { display: none; }
-.choice-trigger { width: 100%; justify-content: space-between; gap: .75rem; padding: .5rem .65rem; font-weight: 400; text-align: left; border-color: #aaa; }
+.choice-trigger { width: 100%; min-height: 36px; justify-content: space-between; gap: .75rem; padding: .3rem .65rem; font-weight: 400; text-align: left; border-color: #aaa; }
+.choice-trigger:focus-visible { outline-offset: -3px; }
 .choice-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .choice-arrow { flex: none; width: .55rem; height: .55rem; border-right: 1.5px solid #222; border-bottom: 1.5px solid #222; transform: rotate(45deg); margin: -.25rem .3rem 0 0; }
 .choice-menu { position: absolute; z-index: 30; top: 100%; left: 0; width: 100%; display: grid; padding: .25rem; border: 1px solid #aaa; border-radius: 7px; background: #fff; box-shadow: 0 6px 18px #0003; max-height: 260px; overflow-y: auto; }
@@ -93,19 +94,21 @@ button:disabled { opacity: .48; cursor: default; }
 .choice-menu button[aria-checked="true"] { background: #e8e8e5; font-weight: 650; }
 .choice-menu button:focus-visible { outline-offset: -3px; }
 .complimentary-message { margin: 0; padding: .75rem; background: #f4f4f2; border-radius: 7px; }
-.amount-breakdown { display: grid; gap: .65rem; }
+.amount-breakdown { display: grid; gap: .45rem; }
 .amount-row { display: grid; grid-template-columns: minmax(0, 1fr) 130px; align-items: center; gap: .65rem; min-width: 0; }
 .payment-fields .amount-row { font-weight: 400; }
 .amount-row input { width: 130px; text-align: right; font-size: 1rem; font-weight: 400; }
 .amount-row input[readonly] { background: #f4f4f2; }
 .amount-row strong { text-align: right; padding-right: .65rem; font-size: 1rem; }
-.payment-fields .total-row { border-top: 1px solid #d4d4d1; padding: .7rem 0 .1rem; font-weight: 700; }
+.payment-fields .total-row { border-top: 1px solid #d4d4d1; padding: .45rem 0 .05rem; font-weight: 700; }
 .amount-row.has-warning { grid-template-rows: 48px auto; row-gap: 0; }
-.field-warning { grid-column: 1; grid-row: 2; display: block; min-height: 2.4em; line-height: 1.2; visibility: hidden; color: #a32020; font-size: .82rem; font-weight: 600; }
+.field-warning { grid-column: 1; grid-row: 2; display: block; min-height: 1.2em; line-height: 1.2; visibility: hidden; color: #a32020; font-size: .82rem; font-weight: 600; }
 .field-warning.visible { visibility: visible; }
-.payment-guidance { padding: .8rem; border: 1px solid #d4d4d1; border-radius: 7px; background: #f8f8f7; }
+.donation-caption { display: flex; flex-direction: column; justify-content: space-between; align-self: stretch; min-height: 48px; min-width: 0; }
+.donation-caption .field-warning { min-height: 0; }
+.payment-guidance { padding: .6rem .75rem; border: 1px solid #d4d4d1; border-radius: 7px; background: #f8f8f7; }
 .payment-guidance p { margin: .4rem 0; }
-.payment-guidance img { display: block; width: 160px; height: 160px; margin: .65rem 0; image-rendering: pixelated; }
+.payment-guidance img { display: block; width: 128px; height: 128px; margin: .65rem 0; image-rendering: pixelated; }
 .guest-opt-in { margin-top: 1.2rem; }
 .action-bar { display: flex; align-items: center; gap: 1rem; position: sticky; bottom: 0; margin-top: 1rem; padding: .7rem 0 calc(.7rem + env(safe-area-inset-bottom)); background: #f4f4f2; border-top: 1px solid #d4d4d1; }
 .action-bar { justify-content: flex-end; flex-wrap: wrap; }
@@ -129,6 +132,7 @@ button:disabled { opacity: .48; cursor: default; }
   .search-photo { height: 240px; min-height: 0; }
 }
 @media (max-width: 580px) {
+  .field-warning { min-height: 2.4em; }
   .app-header { gap: .55rem; }
   .club-logo { width: 46px; height: 46px; }
   .brand strong { font-size: .8rem; }
@@ -138,7 +142,6 @@ button:disabled { opacity: .48; cursor: default; }
   .result { display: grid; }
   .result small { text-align: left; }
 }
-
 @media (orientation: landscape) and (any-pointer: coarse) {
   .search-layout:is(:focus-within, .has-query) { grid-template-columns: minmax(250px, 34%) minmax(0, 1fr); min-height: 0; align-items: start; }
   .search-layout:is(:focus-within, .has-query) .search-left { display: contents; }

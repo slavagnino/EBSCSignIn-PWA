@@ -1,4 +1,4 @@
-const CACHE = 'ebsc-signin-shell-v25';
+const CACHE = 'ebsc-signin-shell-v28-layout';
 const SHELL = ['./', './index.html', './style.css', './app.js', './snapshot-format.js', './manifest.webmanifest', './assets/ebsc-logo.png', './assets/EntranceSign.jpg', './assets/Falls-To NorthWest.jpg', './assets/Falls+Boathouse.jpg', './assets/ParadisePondBench.jpg', './assets/SunThroughTree.jpg', './assets/QR-SignInApp.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));

@@ -1,7 +1,7 @@
 import { clean, validateMember, parseSnapshot, snapshotDate } from './snapshot-format.js';
 
 // Bump this with the service-worker cache for each PWA build.
-const APP_BUILD = 25;
+const APP_BUILD = 28;
 
 const $ = id => document.getElementById(id);
 const campusPhotos = [
@@ -564,7 +564,16 @@ entryForm.elements.namedItem('state').addEventListener('input', event => {
 });
 entryForm.elements.namedItem('class').addEventListener('input', updateDuesAndTotal);
 entryForm.elements.namedItem('membership').addEventListener('change', updateDuesAndTotal);
-watchWholeDollarInput(entryForm.elements.namedItem('donation'), 'donationWarning', updateDuesAndTotal);
+const donationField = entryForm.elements.namedItem('donation');
+watchWholeDollarInput(donationField, 'donationWarning', updateDuesAndTotal);
+function selectDefaultDonation() {
+  if (donationField.value !== '0') return;
+  window.requestAnimationFrame(() => {
+    if (document.activeElement === donationField && donationField.value === '0') donationField.select();
+  });
+}
+donationField.addEventListener('focus', selectDefaultDonation);
+donationField.addEventListener('click', selectDefaultDonation);
 entryForm.elements.namedItem('method').addEventListener('change', updatePaymentDisplay);
 for (const field of choiceFields) {
   const trigger = field.querySelector('.choice-trigger');
