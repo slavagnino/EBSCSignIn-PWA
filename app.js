@@ -1,7 +1,7 @@
 import { clean, validateMember, parseSnapshot, snapshotDate } from './snapshot-format.js';
 
 // Bump this with the service-worker cache for each PWA build.
-const APP_BUILD = 24;
+const APP_BUILD = 25;
 
 const $ = id => document.getElementById(id);
 const campusPhotos = [
@@ -121,9 +121,14 @@ const putSnapshot = value => operation('settings', 'readwrite', store => {
 const getSignins = () => operation('signins', 'readonly', store => store.getAll());
 const saveSignin = row => operation('signins', 'readwrite', store => store.put(row));
 
-function message(text) {
+let messageTimeout;
+function message(text, durationMs = 0) {
+  window.clearTimeout(messageTimeout);
   $('message').textContent = text;
   $('message').hidden = !text;
+  if (text && durationMs) {
+    messageTimeout = window.setTimeout(() => message(''), durationMs);
+  }
 }
 function entryError(text) {
   $('entryError').textContent = text;
@@ -542,7 +547,10 @@ async function init() {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./service-worker.js').catch(() => {});
 }
 
-$('search').addEventListener('input', renderMembers);
+$('search').addEventListener('input', () => {
+  message('');
+  renderMembers();
+});
 for (const name of ['mobile', 'altPhone']) {
   entryForm.elements.namedItem(name).addEventListener('input', event => {
     event.target.value = event.target.value.replace(/[^+()0-9 -]/g, '');
@@ -698,7 +706,7 @@ entryForm.addEventListener('submit', async event => {
     $('search').value = '';
     renderMembers();
     showView('search');
-    message(`${row.First} ${row.Last} information saved. Thank you!`);
+    message(`${row.First} ${row.Last} information saved. Thank you!`, 5000);
   } catch (error) {
     entryError(error.message);
   }
